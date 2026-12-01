@@ -1,4 +1,4 @@
-const CACHE = "elgontv-v3";
+const CACHE = "elgontv-v4";
 const FILES = [
     "./",
     "./index.html",
