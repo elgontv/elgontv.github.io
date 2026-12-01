@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a1f3d">
+<title>Elgon TV | Renew your subscription</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+    <div class="logo">Elgon<span>TV</span></div>
+    <a href="#status" class="top-link">Check status</a>
+</header>
+
+<section class="hero">
+    <h1>Renew your Elgon TV subscription in minutes.</h1>
+    <p>Pay with MTN MoMo or Airtel Money, send us the transaction ID, and we activate your decoder.</p>
+    <a href="#renew" class="btn">Renew now</a>
+
+    <svg class="ridge" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
+        <polygon fill="#12335f" points="0,160 0,90 140,40 260,80 400,20 540,85 680,35 820,95 960,50 1090,90 1200,60 1200,160"/>
+        <polygon fill="#eef2f6" points="0,160 0,125 180,85 320,120 470,70 620,125 780,90 940,128 1080,100 1200,125 1200,160"/>
+    </svg>
+</section>
+
+<main>
+
+<section class="panel" id="renew">
+    <h2>Renew subscription</h2>
+
+    <form id="renewalForm">
+
+        <label for="plan">Plan</label>
+        <select id="plan" required>
+            <option value="">Choose a plan</option>
+            <option value="VIP 1">VIP 1</option>
+            <option value="VIP 2">VIP 2</option>
+            <option value="CAS SERVICE">CAS SERVICE</option>
+        </select>
+
+        <label for="duration">Duration</label>
+        <select id="duration" required disabled>
+            <option value="">Choose duration</option>
+        </select>
+
+        <div class="price-display">
+            <p>Amount to pay</p>
+            <strong id="price">UGX 0</strong>
+        </div>
+
+        <label for="decoder">Decoder number (12 digits)</label>
+        <input type="text" id="decoder" placeholder="e.g. 123456789012"
+               inputmode="numeric" maxlength="12" pattern="[0-9]{12}" required>
+
+        <label for="phone">Phone number you pay from</label>
+        <input type="tel" id="phone" placeholder="e.g. 0771234567" required>
+
+        <label>Payment method</label>
+        <div class="payment-options">
+            <label class="payment-option">
+                <input type="radio" name="payment" value="MTN Mobile Money" required>
+                <img class="pay-logo" src="mtn.png" alt="" width="40" height="40">
+                <span>MTN MoMo</span>
+            </label>
+            <label class="payment-option">
+                <input type="radio" name="payment" value="Airtel Money">
+                <img class="pay-logo" src="airtel.png" alt="" width="40" height="40">
+                <span>Airtel Money</span>
+            </label>
+        </div>
+
+        <div class="howto">
+            <h3>How to pay</h3>
+            <ol>
+                <li>Send the amount above to <b>07XX XXX XXX</b> (Elgon TV).</li>
+                <li>Copy the transaction ID from the confirmation SMS.</li>
+                <li>Enter it below and submit. We activate your decoder after we confirm the payment.</li>
+            </ol>
+        </div>
+
+        <label for="txnId">Transaction ID</label>
+        <input type="text" id="txnId" placeholder="From your payment SMS"
+               autocomplete="off" autocapitalize="characters" required>
+
+        <button type="submit" class="btn full">Submit payment</button>
+    </form>
+
+    <div id="paymentMessage" class="message hidden" role="status"></div>
+</section>
+
+<section class="panel status-panel" id="status">
+    <h2>Check subscription status</h2>
+    <p class="sub">Enter your decoder number.</p>
+
+    <form id="statusForm">
+        <label for="statusDecoder">Decoder number (12 digits)</label>
+        <input type="text" id="statusDecoder" placeholder="e.g. 123456789012"
+               inputmode="numeric" maxlength="12" pattern="[0-9]{12}" required>
+        <button type="submit" class="btn full">Check status</button>
+    </form>
+
+    <div id="statusMessage" class="message hidden" role="status"></div>
+</section>
+
+</main>
+
+<footer>
+    <div class="logo">Elgon<span>TV</span></div>
+    <p>Trusted TV subscription renewals.</p>
+    <p>&copy; 2026 Elgon TV</p>
+</footer>
+
+<script type="module" src="script.js"></script>
+
+</body>
+</html>

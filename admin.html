@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a1f3d">
+<title>Elgon TV | Admin</title>
+
+<style>
+:root {
+    --night: #0a1f3d;
+    --gold: #f2a71b;
+    --mist: #eef2f6;
+    --ink: #14243d;
+    --muted: #5d6b82;
+    --line: #d5dde8;
+    --ok: #17734a;
+    --bad: #b42318;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--mist);
+    color: var(--ink);
+    line-height: 1.5;
+}
+body.locked { visibility: hidden; }
+
+header {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 20px;
+    background: var(--night); color: #fff;
+}
+.logo { font-size: 22px; font-weight: 800; }
+.logo span { color: var(--gold); margin-left: 4px; }
+header small { display: block; color: #c9d6ea; font-size: 13px; }
+.logout {
+    color: #fff; text-decoration: none; font-weight: 600; font-size: 15px;
+    padding: 8px 14px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px;
+}
+
+.container { max-width: 1100px; margin: auto; padding: 20px 16px 40px; }
+h2 { margin: 0 0 4px; font-size: 24px; }
+.lead { margin: 0 0 18px; color: var(--muted); }
+
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.stat {
+    background: #fff; padding: 16px; border-radius: 4px 14px 14px 4px;
+    border-left: 6px solid var(--gold);
+}
+.stat h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--muted); }
+.stat p { margin: 8px 0 0; font-size: 24px; font-weight: 800; overflow-wrap: anywhere; }
+.stat.alert { border-left-color: var(--bad); }
+
+.section {
+    background: #fff; padding: 22px 18px; margin-top: 20px;
+    border-radius: 16px; box-shadow: 0 10px 30px rgba(10,31,61,.08);
+}
+.section h3 { margin: 0 0 14px; font-size: 20px; }
+
+label { display: block; margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+input, select {
+    width: 100%; padding: 13px; margin-bottom: 16px;
+    border: 1.5px solid var(--line); border-radius: 10px;
+    font: inherit; font-size: 16px; background: #fff; color: var(--ink);
+}
+input:focus-visible, select:focus-visible, button:focus-visible {
+    outline: 3px solid var(--gold); outline-offset: 2px;
+}
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 780px; }
+th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: top; }
+th { background: var(--night); color: #fff; font-weight: 600; }
+
+button {
+    background: var(--gold); color: var(--night); border: 0;
+    padding: 10px 14px; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+button:disabled { opacity: .6; cursor: default; }
+.btn-full { width: 100%; padding: 14px; font-size: 16px; }
+.btn-reject { background: #fdeceb; color: var(--bad); margin-left: 6px; }
+.btn-delete { background: var(--mist); color: var(--muted); margin-left: 6px; }
+
+.status { font-weight: 700; color: #b97800; }
+.status.activated { color: var(--ok); }
+.status.rejected { color: var(--bad); }
+.flag { display: block; margin-top: 4px; color: var(--bad); font-weight: 700; font-size: 12px; }
+.pay { font-size: 13px; color: var(--muted); }
+.pay b { color: var(--ink); }
+
+.empty { text-align: center; padding: 24px; color: var(--muted); }
+.msg { margin: 10px 0 0; font-weight: 600; min-height: 20px; }
+.msg.error { color: var(--bad); }
+.msg.ok { color: var(--ok); }
+
+.prices p { margin: 4px 0; }
+.prices hr { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
+
+footer { text-align: center; padding: 26px; background: var(--night); color: #c9d6ea; font-size: 14px; }
+
+@media (min-width: 700px) {
+    .stats { grid-template-columns: repeat(4, 1fr); }
+    .section { padding: 28px; }
+}
+</style>
+</head>
+
+<body class="locked">
+
+<header>
+    <div>
+        <div class="logo">Elgon<span>TV</span></div>
+        <small>Reseller dashboard</small>
+    </div>
+    <a href="./login.html" class="logout" id="logoutBtn">Log out</a>
+</header>
+
+<div class="container">
+
+    <h2>Overview</h2>
+    <p class="lead">Check each payment against your Mobile Money statement, then activate.</p>
+
+    <div class="stats">
+        <div class="stat"><h3>Customers</h3><p id="customers">0</p></div>
+        <div class="stat"><h3>Revenue today</h3><p id="revenue">UGX 0</p></div>
+        <div class="stat alert"><h3>Waiting for you</h3><p id="pending">0</p></div>
+        <div class="stat"><h3>Activated</h3><p id="activated">0</p></div>
+    </div>
+
+    <div class="section">
+        <h3>Add order manually</h3>
+
+        <label for="decoder">Decoder number</label>
+        <input type="text" id="decoder" inputmode="numeric" placeholder="Enter decoder number">
+
+        <label for="package">Package</label>
+        <select id="package"></select>
+
+        <label for="amount">Amount (UGX)</label>
+        <input type="number" id="amount" inputmode="numeric" min="0" placeholder="Amount">
+
+        <button class="btn-full" id="addBtn">Add order</button>
+        <p id="formMsg" class="msg"></p>
+    </div>
+
+    <div class="section">
+        <h3>Orders</h3>
+
+        <input type="text" id="search" placeholder="Search decoder number, order ID or transaction ID">
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Decoder</th>
+                        <th>Package</th>
+                        <th>Amount</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="orders"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="section prices">
+        <h3>Prices</h3>
+        <p><b>VIP 1:</b> 3 months 70,000 | 6 months 125,000 | 12 months 250,000</p>
+        <hr>
+        <p><b>VIP 2:</b> 3 months 78,000 | 6 months 150,000 | 12 months 280,000</p>
+        <hr>
+        <p><b>CAS:</b> 1 month 15,000 | 3 months 45,000 | 6 months 85,000</p>
+    </div>
+
+</div>
+
+<footer>&copy; 2026 Elgon TV</footer>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut }
+    from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+    getFirestore, collection, doc, query, orderBy, onSnapshot,
+    runTransaction, updateDoc, deleteDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyAQNL1x_Z1xyavWjS-WAGKyWDsXa2iz4yo",
+    authDomain: "elgon-tv.firebaseapp.com",
+    projectId: "elgon-tv",
+    storageBucket: "elgon-tv.firebasestorage.app",
+    messagingSenderId: "340913517478",
+    appId: "1:340913517478:web:bbf15e740e3afc5185d567"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const PACKAGES = [
+    { name: "VIP 1 - 3 Months",  price: 70000 },
+    { name: "VIP 1 - 6 Months",  price: 125000 },
+    { name: "VIP 1 - 12 Months", price: 250000 },
+    { name: "VIP 2 - 3 Months",  price: 78000 },
+    { name: "VIP 2 - 6 Months",  price: 150000 },
+    { name: "VIP 2 - 12 Months", price: 280000 },
+    { name: "CAS - 1 Month",     price: 15000 },
+    { name: "CAS - 3 Months",    price: 45000 },
+    { name: "CAS - 6 Months",    price: 85000 }
+];
+
+let orders = [];
+let loadState = "loading";
+let started = false;
+
+function todayString() {
+    return new Date().toLocaleDateString("en-CA");
+}
+
+function showMessage(text, type) {
+    const el = document.getElementById("formMsg");
+    el.innerText = text;
+    el.className = "msg " + (type || "");
+}
+
+/* ---------- Login protection ---------- */
+
+onAuthStateChanged(auth, function(user) {
+    if (!user) {
+        window.location.replace("./login.html");
+        return;
+    }
+    document.body.classList.remove("locked");
+    if (!started) {
+        started = true;
+        startOrdersListener();
+    }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async function(event) {
+    event.preventDefault();
+    try { await signOut(auth); } catch (e) {}
+    window.location.replace("./login.html");
+});
+
+/* ---------- Orders (live from Firestore) ---------- */
+
+function startOrdersListener() {
+
+    const q = query(collection(db, "orders"), orderBy("seq", "desc"));
+
+    onSnapshot(q, function(snapshot) {
+
+        orders = snapshot.docs.map(function(d) {
+            const data = d.data();
+            return {
+                id: d.id,
+                decoder: data.decoder || "",
+                pkg: data.pkg || "",
+                amount: Number(data.amount) || 0,
+                status: data.status || "Pending",
+                activatedDate: data.activatedDate || "",
+                txnId: data.txnId || "",
+                phone: data.phone || "",
+                method: data.paymentMethod || ""
+            };
+        });
+
+        loadState = "ready";
+        renderOrders();
+
+    }, function(error) {
+        console.error(error);
+        loadState = "error";
+        renderOrders();
+    });
+}
+
+/* ---------- Form ---------- */
+
+function fillPackages() {
+
+    const select = document.getElementById("package");
+
+    PACKAGES.forEach(function(p, i) {
+        const option = document.createElement("option");
+        option.value = i;
+        option.textContent = p.name + " (UGX " + p.price.toLocaleString("en-US") + ")";
+        select.appendChild(option);
+    });
+
+    select.addEventListener("change", function() {
+        document.getElementById("amount").value = PACKAGES[this.value].price;
+    });
+
+    document.getElementById("amount").value = PACKAGES[0].price;
+}
+
+async function addOrder() {
+
+    const addBtn = document.getElementById("addBtn");
+    const decoder = document.getElementById("decoder").value.trim();
+    const pkgIndex = document.getElementById("package").value;
+    const amount = Number(document.getElementById("amount").value);
+
+    if (!/^\d{8,}$/.test(decoder)) {
+        showMessage("Enter a valid decoder number (digits only).", "error");
+        return;
+    }
+    if (!amount || amount <= 0) {
+        showMessage("Enter a valid amount.", "error");
+        return;
+    }
+
+    addBtn.disabled = true;
+    showMessage("Saving...", "");
+
+    try {
+
+        const counterRef = doc(db, "meta", "counter");
+        let newOrderNo = "";
+
+        await runTransaction(db, async function(tx) {
+
+            const snap = await tx.get(counterRef);
+            const next = (snap.exists() ? Number(snap.data().last) || 0 : 0) + 1;
+
+            newOrderNo = "ET" + String(next).padStart(3, "0");
+
+            tx.set(counterRef, { last: next });
+
+            tx.set(doc(db, "orders", newOrderNo), {
+                seq: next,
+                decoder: decoder,
+                pkg: PACKAGES[pkgIndex].name,
+                amount: amount,
+                status: "Pending",
+                activatedDate: "",
+                createdAt: serverTimestamp()
+            });
+        });
+
+        document.getElementById("decoder").value = "";
+        showMessage("Order " + newOrderNo + " added.", "ok");
+
+    } catch (error) {
+        console.error(error);
+        showMessage("Could not save the order. Check your internet and try again.", "error");
+    }
+
+    addBtn.disabled = false;
+}
+
+async function activateOrder(o) {
+
+    const confirmed = confirm(
+        (o.txnId
+            ? "Is " + o.txnId + " (UGX " + o.amount.toLocaleString("en-US") +
+              ") on your Mobile Money statement?\n\n"
+            : "") +
+        "Have you activated this decoder through your reseller portal?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+        await updateDoc(doc(db, "orders", o.id), {
+            status: "Activated",
+            activatedDate: todayString()
+        });
+    } catch (error) {
+        console.error(error);
+        alert("Could not activate the order. Check your internet and try again.");
+    }
+}
+
+async function rejectOrder(id) {
+
+    if (!confirm("Reject order " + id + "?")) return;
+
+    try {
+        await updateDoc(doc(db, "orders", id), { status: "Rejected" });
+    } catch (error) {
+        console.error(error);
+        alert("Could not reject the order. Check your internet and try again.");
+    }
+}
+
+async function deleteOrder(id) {
+
+    if (!confirm("Delete order " + id + "?")) return;
+
+    try {
+        await deleteDoc(doc(db, "orders", id));
+    } catch (error) {
+        console.error(error);
+        alert("Could not delete the order. Check your internet and try again.");
+    }
+}
+
+/* ---------- Table and stats ---------- */
+
+function makeCell(text, className) {
+    const td = document.createElement("td");
+    td.textContent = text;
+    if (className) td.className = className;
+    return td;
+}
+
+function makeButton(label, className, onClick) {
+    const b = document.createElement("button");
+    b.textContent = label;
+    if (className) b.className = className;
+    b.addEventListener("click", onClick);
+    return b;
+}
+
+function emptyRow(text) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 7;
+    cell.className = "empty";
+    cell.textContent = text;
+    row.appendChild(cell);
+    return row;
+}
+
+function renderOrders() {
+
+    const tbody = document.getElementById("orders");
+    const filter = document.getElementById("search").value.toLowerCase().trim();
+
+    tbody.innerHTML = "";
+
+    if (loadState !== "ready") {
+        tbody.appendChild(emptyRow(loadState === "error"
+            ? "Could not load orders. Check your internet and the Firestore rules."
+            : "Loading orders..."));
+        updateStats();
+        return;
+    }
+
+    const visible = orders.filter(function(o) {
+        return (
+            o.id.toLowerCase().includes(filter) ||
+            o.decoder.toLowerCase().includes(filter) ||
+            o.txnId.toLowerCase().includes(filter)
+        );
+    });
+
+    if (visible.length === 0) {
+        tbody.appendChild(emptyRow(orders.length === 0
+            ? "No orders yet. Customer payments will appear here."
+            : "No orders match your search."));
+    }
+
+    visible.forEach(function(o) {
+
+        const tr = document.createElement("tr");
+
+        tr.appendChild(makeCell(o.id));
+        tr.appendChild(makeCell(o.decoder));
+        tr.appendChild(makeCell(o.pkg));
+
+        // Amount, flagged if it differs from the package price
+        const amountCell = makeCell("UGX " + o.amount.toLocaleString("en-US"));
+        const expected = PACKAGES.find(function(p) { return p.name === o.pkg; });
+        if (expected && expected.price !== o.amount) {
+            const flag = document.createElement("span");
+            flag.className = "flag";
+            flag.textContent = "Price should be " + expected.price.toLocaleString("en-US");
+            amountCell.appendChild(flag);
+        }
+        tr.appendChild(amountCell);
+
+        // Payment details
+        const payCell = document.createElement("td");
+        payCell.className = "pay";
+        if (o.txnId) {
+            const b = document.createElement("b");
+            b.textContent = o.txnId;
+            payCell.appendChild(b);
+            payCell.appendChild(document.createElement("br"));
+            payCell.appendChild(document.createTextNode(o.phone + " | " + o.method));
+        } else {
+            payCell.textContent = "Manual order";
+        }
+        tr.appendChild(payCell);
+
+        const cls = o.status === "Activated" ? "status activated"
+                  : o.status === "Rejected" ? "status rejected" : "status";
+        tr.appendChild(makeCell(o.status, cls));
+
+        const actionCell = document.createElement("td");
+
+        if (o.status === "Activated") {
+            actionCell.textContent = "Completed";
+        } else {
+            if (o.status !== "Rejected") {
+                actionCell.appendChild(makeButton("Activate", "", function() { activateOrder(o); }));
+                actionCell.appendChild(makeButton("Reject", "btn-reject", function() { rejectOrder(o.id); }));
+            }
+            actionCell.appendChild(makeButton("Delete", "btn-delete", function() { deleteOrder(o.id); }));
+        }
+
+        tr.appendChild(actionCell);
+        tbody.appendChild(tr);
+    });
+
+    updateStats();
+}
+
+function updateStats() {
+
+    let pending = 0;
+    let activated = 0;
+    let revenue = 0;
+    const decoders = {};
+    const today = todayString();
+
+    orders.forEach(function(o) {
+
+        decoders[o.decoder] = true;
+
+        if (o.status === "Pending") pending++;
+
+        if (o.status === "Activated") {
+            activated++;
+            if (o.activatedDate === today) revenue += o.amount;
+        }
+    });
+
+    document.getElementById("customers").innerText = Object.keys(decoders).length;
+    document.getElementById("pending").innerText = pending;
+    document.getElementById("activated").innerText = activated;
+    document.getElementById("revenue").innerText = "UGX " + revenue.toLocaleString("en-US");
+}
+
+document.getElementById("addBtn").addEventListener("click", addOrder);
+document.getElementById("search").addEventListener("input", renderOrders);
+
+fillPackages();
+renderOrders();
+
+</script>
+
+</body>
+</html>

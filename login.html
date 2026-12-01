@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a1f3d">
+<title>Elgon TV | Admin login</title>
+
+<style>
+:root {
+    --night: #0a1f3d;
+    --ridge: #12335f;
+    --gold: #f2a71b;
+    --mist: #eef2f6;
+    --ink: #14243d;
+    --muted: #5d6b82;
+    --line: #d5dde8;
+    --bad: #b42318;
+}
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--night);
+    color: var(--ink);
+    position: relative;
+    overflow: hidden;
+}
+
+.ridge {
+    position: fixed;
+    left: 0;
+    bottom: -1px;
+    width: 100%;
+    height: 150px;
+    z-index: 0;
+}
+
+.login-box {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 400px;
+    padding: 32px 24px;
+    background: #fff;
+    border-radius: 6px 24px 6px 24px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.35);
+}
+
+.logo { font-size: 28px; font-weight: 800; color: var(--night); }
+.logo span { color: var(--gold); margin-left: 4px; }
+
+.subtitle { margin: 4px 0 24px; color: var(--muted); }
+
+label { display: block; margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+
+input {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 16px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    font: inherit;
+    font-size: 16px;
+    color: var(--ink);
+}
+
+input:focus-visible, button:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    background: var(--gold);
+    color: var(--night);
+    border: 0;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+button:active { transform: translateY(1px); }
+button:disabled { opacity: .6; cursor: default; }
+
+#message {
+    margin: 14px 0 0;
+    min-height: 20px;
+    color: var(--bad);
+    font-size: 14px;
+    font-weight: 600;
+}
+</style>
+</head>
+
+<body>
+
+<svg class="ridge" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
+    <polygon fill="#12335f" points="0,160 0,90 140,40 260,80 400,20 540,85 680,35 820,95 960,50 1090,90 1200,60 1200,160"/>
+    <polygon fill="#0e2a50" points="0,160 0,125 180,85 320,120 470,70 620,125 780,90 940,128 1080,100 1200,125 1200,160"/>
+</svg>
+
+<div class="login-box">
+
+    <div class="logo">Elgon<span>TV</span></div>
+    <p class="subtitle">Admin login</p>
+
+    <form id="loginForm">
+
+        <label for="email">Email</label>
+        <input
+            id="email"
+            type="email"
+            placeholder="Admin email"
+            autocomplete="username"
+            required
+        >
+
+        <label for="password">Password</label>
+        <input
+            id="password"
+            type="password"
+            placeholder="Admin password"
+            autocomplete="current-password"
+            required
+        >
+
+        <button type="submit" id="loginBtn">Log in</button>
+
+    </form>
+
+    <p id="message" role="alert"></p>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+    getAuth,
+    onAuthStateChanged,
+    signInWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyAQNL1x_Z1xyavWjS-WAGKyWDsXa2iz4yo",
+    authDomain: "elgon-tv.firebaseapp.com",
+    projectId: "elgon-tv",
+    storageBucket: "elgon-tv.firebasestorage.app",
+    messagingSenderId: "340913517478",
+    appId: "1:340913517478:web:bbf15e740e3afc5185d567"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+function goToAdmin() {
+    window.location.replace(
+        new URL("./admin.html", window.location.href).href
+    );
+}
+
+// Already logged in? Skip the login page.
+onAuthStateChanged(auth, function(user) {
+    if (user) goToAdmin();
+});
+
+const messageEl = document.getElementById("message");
+const loginBtn = document.getElementById("loginBtn");
+
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    messageEl.innerText = "";
+    loginBtn.disabled = true;
+    loginBtn.innerText = "Signing in...";
+
+    try {
+
+        await signInWithEmailAndPassword(auth, email, password);
+        goToAdmin();
+
+    } catch (error) {
+
+        let text = "Could not sign in. Please try again.";
+
+        if (
+            error.code === "auth/invalid-credential" ||
+            error.code === "auth/wrong-password" ||
+            error.code === "auth/user-not-found" ||
+            error.code === "auth/invalid-email"
+        ) {
+            text = "Incorrect email or password.";
+        } else if (error.code === "auth/too-many-requests") {
+            text = "Too many attempts. Wait a few minutes and try again.";
+        } else if (error.code === "auth/network-request-failed") {
+            text = "No internet connection. Check your data and try again.";
+        } else if (error.code === "auth/operation-not-allowed") {
+            text = "Email/Password sign-in is not enabled in Firebase yet.";
+        }
+
+        messageEl.innerText = text;
+        loginBtn.disabled = false;
+        loginBtn.innerText = "Log in";
+    }
+
+});
+
+</script>
+
+</body>
+</html>
