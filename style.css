@@ -65,7 +65,7 @@ body {
 
 .hero h1 {
     margin: 0 0 14px;
-    max-width: 16ch;
+    max-width: 19ch;
     font-size: clamp(32px, 9vw, 54px);
     line-height: 1.08;
     font-weight: 800;
@@ -234,6 +234,29 @@ select:disabled { background: var(--mist); color: var(--muted); }
 .message.ok { background: #e6f4ec; color: var(--ok); }
 .message.error { background: #fdeceb; color: var(--bad); }
 .hidden { display: none; }
+
+/* WhatsApp help */
+.help-panel { text-align: center; }
+.help-panel .sub { margin: 0 0 16px; }
+
+.btn.wa { background: #1faa59; color: #fff; text-align: center; margin-top: 0; }
+.btn.wa:hover { background: #198f4a; }
+
+.wa-float {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .3);
+}
+
+.wa-float:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
 /* Footer */
 footer {
